@@ -135,7 +135,37 @@ if (request_method() == "POST") {
         if (none(res)) {
             cgi_text("Please try again")
         }
+        set(sess, "invoice", res[0])
+        session_file_set(s, sess)    
+        var q = x_qrcode_data_base64(res[1])
+        if (none(q)) {
+            cgi_text("Error creating QR Code")
+        }
+        cgi_text("OK:" + q)
+    }
+    if (a == "check") {
+        if (none(sess["invoice"])) {
+            cgi_text("Invoice not found")
+        }
+        var d = [
+            sess["cart"],
+            sess["cart_item"],
+            cart_count(),
+            cart_total(),
+            @,
+            vn,
+            ve,
+            va,
+            vt,
+            sess["invoice"]
+        ]
+        var res = cart_payment(d)
+        if (none(res)) {
+            cgi_text("Payment not confirmed yet")
+        }
         set(sess, "cart_item", {})
+        set(sess, "cart", uuid())
+        set(sess, "invoice", "")
         session_file_set(s, sess)    
         cgi_text("OK")
     }
