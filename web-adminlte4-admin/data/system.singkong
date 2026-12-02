@@ -166,5 +166,13 @@ var product_get_price = fn(d, p, v) {
 }
 
 var cart_checkout = fn(d) {
-    return d
+    return [
+        random(1000, 9999), 
+        @ + " QR Payment Simulation "
+    ]
 }
+
+var cart_payment = fn(d) {
+    return random([true, false])
+}
+

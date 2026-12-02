@@ -222,6 +222,12 @@
                     class='btn btn-warning w-100'>
                 Checkout
                 </button>
+                <div id='payment' class='text-center'>
+                </div>
+                <div id='check' class='text-center'>
+                </div>
+                <div id='result' class='text-center'>
+                </div>
             </div>
         </div>
         <script>
@@ -370,11 +376,61 @@
                                 var m = 'Failed to checkout: ' + r;
                                 dialogAlert('Information', m);
                             } else {
-                                var m = 'We will manually review your order and contact you shortly with the next steps.';
-                                dialogAlertOK('Thank you for your order', 
-                                m, function(res) {
-                                    window.location.href='product.web?a=cart';
+                                q('#checkout').hide();
+                                var p = q('#payment');
+                                var c = q('<img>', {
+                                    src: r.slice(3),
+                                    class: 'img-fluid',
+                                    css: {maxWidth: '256px'}
                                 });
+                                p.empty().append(c);
+                                p.show();
+                                q('html, body').animate({
+                                    scrollTop: c.offset().top - 20
+                                }, 300);
+
+                                var timer = null;
+                                var count = 1;
+                                var max = 5; 
+                                function checkPayment() {
+                                    q('#check').text('Checking payment status (' + count + '/' + max + ')...');
+                                    q.ajax({
+                                        url: 'product.web',
+                                        type: 'POST',
+                                        data: {
+                                            a: 'check'
+                                        },
+                                        dataType: 'text',
+                                        success: function(pr) {
+                                            if (pr == 'OK') {
+                                                clearInterval(timer);
+                                                q('#result').text('Payment confirmed');
+                                                dialogAlertOK('Thank you for your order', 'Payment confirmed', function(res) {
+                                                    window.location.href='product.web?a=cart';
+                                                });
+                                            } else {
+                                                q('#check').text(pr);
+                                            }
+                                        },
+                                        error: function(x, status, error) {
+                                            var m = 'Something went wrong on our server';
+                                            q('#check').text(m);
+                                        }
+                                    });
+                                }
+                                clearInterval(timer);
+                                checkPayment();
+                                timer = setInterval(function() {
+                                    count += 1;
+                                    checkPayment();
+
+                                    if (count >= max) {
+                                        clearInterval(timer);
+                                        q('#result').text('Please try again');
+                                    }
+                                }, 8000);
+
+
                             }
                         },
                         error: function(x, status, error) {
