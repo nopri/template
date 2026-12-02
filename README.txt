@@ -81,7 +81,7 @@ web-adminlte4-admin:
     Web: admin, using AdminLTE4, session
     (header/footer, navbar, sidebar, QR Code,  
     toolbar, toolbar badge, breadcrumb, ui_web.singkong,   
-    product / shopping cart / checkout, 
+    product / shopping cart / checkout / payment, 
     change password, query string)
     Bundled (in lib dir): 
     - jQuery
@@ -128,6 +128,8 @@ web-adminlte4-admin:
       the cart_checkout function in system.singkong.
     - To customize the checkout info, please refer to
       the cart_checkout_info function in system.singkong. 
+    - To set actions for payment, please refer to
+      the cart_payment function in system.singkong.
 
     Please read how to configure web server
 
