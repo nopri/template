@@ -144,6 +144,9 @@ if (request_method() == "POST") {
         cgi_text("OK:" + q)
     }
     if (a == "check") {
+        if (none(sess["cart_item"])) {
+            cgi_text("Your shopping cart is currently empty")
+        }
         if (none(sess["invoice"])) {
             cgi_text("Invoice not found")
         }
