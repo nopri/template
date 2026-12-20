@@ -82,7 +82,7 @@ web-adminlte4-admin:
     (header/footer, navbar, sidebar, QR Code,  
     toolbar, toolbar badge, breadcrumb, ui_web.singkong,   
     product / shopping cart / checkout / payment, 
-    change password, query string)
+    2FA, change password, query string)
     Bundled (in lib dir): 
     - jQuery
     - DataTables
@@ -93,6 +93,24 @@ web-adminlte4-admin:
     - font: Adobe Source Sans 3
     Bundled (in data dir): 
     - ui_web.singkong
+
+    Users 
+    Supports Two-Factor Authentication (2FA)
+    using Time-based One-Time Password (TOTP):
+    - name: user 
+      password: user
+      OTP secret: (none, 2FA disabled)
+    - name: admin
+      password: admin
+      OTP secret: JBSWY3DPK5XXE3DE 
+    Please refer to:
+    - system.singkong 
+        - users variable
+        - auth_password function
+        - auth_otp function
+        - auth_ok function
+    - login.web
+    - otp.web 
 
     The template calls the following functions
     from the ui_web.singkong:
