@@ -5,6 +5,24 @@ var ng = number_group_c_p
 var app_name = "NAME"
 
 var app_link = "home.web"
+    
+#id, user, random salt, hash, otp secret;
+var users = [
+    [
+        "id-admin", 
+        "admin", 
+        "Hello",
+        sha256("Hello" + "admin"), 
+        base32_encode("HelloWorld")
+    ],
+    [
+        "id-user",
+        "user", 
+        "World",
+        sha256("World" + "user"), 
+        ""
+    ]
+]
 
 var app_logo = fn() {
     #
@@ -23,6 +41,61 @@ var app_logo_login = fn() {
         <img src='lib/logo.png' alt='logo'
             class='d-block mx-auto' width='240'>
     "
+}
+
+var auth_password = fn(u, p) {
+    var ret = [false, "", ""]
+    each(users, fn(e, i) {
+        if (e[1] == u) {
+            var x = e[0]
+            var s = e[2]
+            var h = e[3]
+            var t = s + p
+            if (h == sha256(t)) {
+                set(ret, 0, true)
+                set(ret, 1, e[0])
+                set(ret, 2, e[4])
+            }
+        }
+    })
+    return ret
+}
+
+var auth_otp = fn(u, p) {
+    var ret = [false, "", ""]
+    each(users, fn(e, i) {
+        if (e[0] == u) {
+            var o = totp_generate(e[4])
+            if (o == p) {
+                set(ret, 0, true)
+                set(ret, 1, e[0])
+                set(ret, 2, e[1])
+            }
+        }
+    })
+    return ret
+}
+
+var auth_ok = fn(a, sess) {
+    var cart = ifnone(sess["cart"], "")
+    var cart_item = ifnone(sess["cart_item"], {})
+    
+    set(sess, "user", a[2])
+    set(sess, "user_id", a[1])
+
+    sess - "temp_user"
+    sess - "temp_id"
+    
+    if (!none(cart)) {
+        set(sess, "cart", cart)
+        set(sess, "cart_item", cart_item)
+    }
+    
+    session_file_set(s, sess)
+    cgi_header(
+        header_session(sess) +
+        header_location("home.web")
+    )
 }
 
 var product_requires_auth = false

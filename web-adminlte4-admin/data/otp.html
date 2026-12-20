@@ -1,0 +1,42 @@
+    <div class='login-box'>
+        <div class='login-logo'>
+            $app_logo_login()$
+        </div>
+        <div class='card'>
+            <div class='card-body login-card-body rounded'>
+                <p id='msg' class='login-box-msg text-danger'>
+                $v["error"]$
+                </p>
+                <form id='otp' action='otp.web' method='post'>
+                    <div class='mb-4'>
+                        <label for='p' class='form-label fw-semibold'>
+                            Verification code
+                        </label>
+                        <input type='password' id='p' name='p' 
+                            class='form-control' 
+                            autofocus
+                            placeholder='Enter your verification code'>
+                    </div>
+                    <button type='submit' class='btn btn-primary w-100'>
+                        Verify
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+    var q = jQuery.noConflict();
+    q(document).ready(function() {
+        q('#otp').on('submit', function(e) {
+            var p = q.trim(q('#p').val());
+
+            if (p == '') {
+                e.preventDefault();
+                q('#msg').text('Please enter your verification code');
+                q('#p').focus();
+            } else {
+                q('#msg').text('Please wait...');
+            }
+        });
+    });     
+</script>
